@@ -53,10 +53,10 @@
 
         <!-- מלבן ורוד שמסתיר את הקווים שמאחורי הטקסט הקטן -->
         <div class="grid-box say-hi-box">
-          <p class="say-hi-text text-button">AND LET’S WORK TOGETHER</p>
+          <p data-photo-obstacle class="say-hi-text text-button">AND LET’S WORK TOGETHER</p>
         </div>
 
-        <h1 class="say-hi-title text-display-medium">SAY HI</h1>
+        <h1 data-photo-obstacle="caps" class="say-hi-title text-display-medium">SAY HI</h1>
       </div>
     </div>
 
@@ -71,6 +71,10 @@
       <a draggable="false" class="contact-ball text-contact-ball contact-ball--whatsapp" href="https://wa.me/972525014266" target="_blank" rel="noopener" aria-label="WhatsApp"><span class="contact-ball-label">WHATS<br>APP</span></a>
       <!-- CV: פותח את קובץ קורות החיים (PDF) בלשונית חדשה -->
       <a draggable="false" class="contact-ball text-contact-ball contact-ball--cv" href="Ori-kurz-cv.pdf" target="_blank" rel="noopener" aria-label="CV"><span class="contact-ball-label">CV</span></a>
+
+      <!-- הפולרויד, מסובב כמו בפיגמה. בשכבת הכדורים, מתחתם (z-index ב-styles.css).
+           מתנדנד כשהעכבר או האצבע דוחפים אותו (script.js) -->
+      <img class="photo" src="Images/ME.webp" width="892" height="1020" alt="Ori Kurz as a child, lying in the snow">
     </div>
 
     <!-- התווית של המייל (הקומפוננטה בפיגמה): הכתובת, ומתחתיה [ Copied ].
@@ -84,24 +88,25 @@
     <!-- הרצועה הכתומה: עליי. במחשב צמודה לתחתית החלון. במובייל עולה מעל החלק הוורוד בגלילה.
          כל טור ברוחב שלו בפיגמה. br = שורה ריקה או פסקה חדשה.
          say-hi-mobile-break: שבירת שורה רק במובייל, בדיוק כמו בפריים המובייל בפיגמה.
-         say-hi-desktop-break: שורה ריקה רק במחשב (במובייל יש פחות רווח בין הפסקאות).
+         say-hi-desktop-break: שבירת שורה רק במחשב (גם שורה ריקה: במובייל יש פחות רווח בין הפסקאות).
+         בטור השמאלי השורות נשברות רק ב-br, גם במחשב, בדיוק כמו בפיגמה.
          say-hi-nowrap: שם של כלי או מילה מחוברת שאף פעם לא נשברים באמצע.
          במובייל לכל טור סגנון משלו (text-about-mobile / text-about-mobile-small) -->
     <section class="say-hi-about" aria-label="About me">
-      <p class="say-hi-about-text say-hi-about-text--intro text-about text-about-mobile">
-        <strong class="text-about-strong text-about-mobile-strong say-hi-nowrap">So, I’m Ori</strong>, and I<br class="say-hi-mobile-break"> design, create, think &amp;<br class="say-hi-mobile-break"> solve problems<br class="say-hi-mobile-break"> Based in Israel.<br>
+      <p data-photo-obstacle class="say-hi-about-text say-hi-about-text--intro text-about text-about-mobile">
+        <strong class="text-about-strong text-about-mobile-strong say-hi-nowrap">I’m Ori</strong>,<br class="say-hi-mobile-break"> and I design, create,<br> think &amp; solve problems<br> Based in Israel.<br>
         <br class="say-hi-desktop-break">
         <br>
-        I’m a final-year Visual<br class="say-hi-mobile-break"> Communication student<br class="say-hi-mobile-break"> at Bezalel, and I make<br class="say-hi-mobile-break"> things that move, stand<br class="say-hi-mobile-break"> out, and feel one of a<br class="say-hi-mobile-break"> kind. I do motion design,<br class="say-hi-mobile-break"> interactive design,<br class="say-hi-mobile-break"> illustration, branding and<br class="say-hi-mobile-break"> so much more cool stuff.
+        I’m a final-year Visual<br> Communication student<br class="say-hi-mobile-break"> at<br class="say-hi-desktop-break"> Bezalel, and I make<br class="say-hi-mobile-break"> things<br class="say-hi-desktop-break"> that move, stand<br class="say-hi-mobile-break"> out, and<br class="say-hi-desktop-break"> feel one of a<br class="say-hi-mobile-break"> kind. I do<br class="say-hi-desktop-break"> motion design,<br class="say-hi-mobile-break"> interactive<br class="say-hi-desktop-break"> design,<br class="say-hi-mobile-break"> illustration, branding<br class="say-hi-desktop-break"> and<br class="say-hi-mobile-break"> so much more cool stuff.
       </p>
-      <p class="say-hi-about-text say-hi-about-text--work text-about text-about-mobile-small">
+      <p data-photo-obstacle class="say-hi-about-text say-hi-about-text--work text-about text-about-mobile-small">
         Oh, I also built<br class="say-hi-mobile-break"> this website<br class="say-hi-mobile-break"> myself<br>
         <br>
         <br>
         <br>
         <span class="say-hi-about-later">Open to<br class="say-hi-mobile-break"> <span class="say-hi-nowrap">full-time</span> roles,<br class="say-hi-mobile-break"> freelance and<br class="say-hi-mobile-break"> collaborations.</span>
       </p>
-      <p class="say-hi-about-text say-hi-about-text--tools text-about text-about-mobile-small">
+      <p data-photo-obstacle class="say-hi-about-text say-hi-about-text--tools text-about text-about-mobile-small">
         <strong class="text-about-strong text-about-mobile-small-strong say-hi-nowrap">Design &amp; Motion:</strong> Figma, <span class="say-hi-nowrap">Adobe CC</span><br class="say-hi-mobile-break"> (<span class="say-hi-nowrap">After Effects</span>, Illustrator, Photoshop, InDesign,<br class="say-hi-mobile-break"> <span class="say-hi-nowrap">Premiere Pro</span>), <span class="say-hi-nowrap">Cinema 4D</span>, Procreate<br>
         <br>
         <strong class="text-about-strong text-about-mobile-small-strong say-hi-nowrap">Creative Tech &amp; AI:</strong> p5.js, <span class="say-hi-nowrap">Claude Code</span>,<br class="say-hi-mobile-break"> <span class="say-hi-nowrap">VS Code</span>, GitHub, Vercel, Gemini, Weavy

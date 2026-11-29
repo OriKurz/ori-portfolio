@@ -267,17 +267,6 @@
   --letter-r2-column: 8;  --letter-r2-row: 5;
   --letter-z-column: 10;  --letter-z-row: 5;
 
-  /* הפולרויד: מרכז התמונה וגודלה (במשבצות) */
-  --photo-center-column: 11.991;
-  --photo-center-row: 4.73;
-  --photo-width: calc(var(--cell) * 2.771);
-  --photo-height: calc(var(--cell) * 3.169);
-  --photo-rotation: -11.73deg;
-  /* הנדנוד (script.js): הכיוון המותר (1 = עם כיוון השעון, -1 = נגד, 0 = לשני הצדדים)
-     והזווית המקסימלית במעלות. במחשב רק הרחק מ-ORI KURZ */
-  --photo-swing-direction: -1;
-  --photo-swing-max: 18;
-
   /* מעבר רך בין מצבי הכפתור */
   --transition-speed: 0.25s;
 
@@ -375,17 +364,6 @@
     --letter-z-column: 5;   --letter-z-row: 10;
     /* ה-O קטן מעט משאר האותיות (68 ולא 70), כמו בפיגמה */
     --letter-o-size: 68;
-
-    /* הפולרויד */
-    /* הפולרויד: ממורכז לרוחב המסך. מתנדנד לשני הצדדים בטווח גדול,
-       ו-script.js מגביל את הזווית כך שהתמונה תמיד כולה בתוך המסך */
-    --photo-center-column: 4;
-    --photo-center-row: 13.243;
-    --photo-width: calc(var(--cell) * 3.182);
-    --photo-height: calc(var(--cell) * 3.638);
-    --photo-rotation: 29.72deg;
-    --photo-swing-direction: 0;
-    --photo-swing-max: 90;
   }
 }
 
@@ -1753,6 +1731,22 @@
   --say-hi-title-right: calc((1440 - 1100) * var(--u));
   --say-hi-title-align: right;
 
+  /* הפולרויד (ME 1 בפיגמה): 266x304, מסובב 11.73 מעלות, והמרכז שלו ב-(881.2, 549).
+     ביחס למלבן הוורוד (477, והקו התחתון שלו 373), כמו בפיגמה: הפינה העליונה נוגעת בקו התחתון של המלבן.
+     בתוך שכבת הכדורים (script.js לא מזיז אותו): מתחת לכדורים, ומעל הכתום כמו בפיגמה.
+     הנדנוד (script.js): הכיוון המותר (1 = עם כיוון השעון, -1 = נגד, 0 = לשני הצדדים)
+     והזווית המקסימלית במעלות. כל צד עד הגבול שלו (--photo-swing-symmetric: 0).
+     script.js עוצר אותו לפני שהוא יוצא מהמסך או נוגע בטקסט (data-photo-obstacle) */
+  --photo-center-x: calc(var(--grid-left) + var(--say-hi-box-column) * var(--cell) + (881.2 - 477) * var(--u));
+  --photo-center-y: calc(var(--grid-top) + (var(--say-hi-box-row) + 1) * var(--cell) + (549 - 373) * var(--u));
+  --photo-width: calc(266 * var(--u));
+  --photo-height: calc(304.2 * var(--u));
+  --photo-rotation: -11.73deg;
+  --photo-swing-direction: 0;
+  --photo-swing-max: 90;
+  --photo-swing-symmetric: 0;
+  --layer-photo: 2; /* מתחת לכדורים (--layer-contact-balls: 3) */
+
   /* הגובה: העמוד תמיד בגובה המסך, בלי גלילה. הגריד הוורוד מתחיל בשורה שלמה בראש המסך.
      הרצועה הכתומה צמודה לתחתית, בגובה שהטקסט צריך (המרווח מעליו, הטור הארוך והשוליים),
      ומכסה את מה שמתחתיה: השורה הוורודה התחתונה יכולה להיות חתוכה.
@@ -1838,6 +1832,14 @@
     --say-hi-box-top: calc(round(nearest, (var(--say-hi-pink-height) - 2 * var(--cell)) / 2, var(--cell)) + var(--cell));
     --say-hi-title-size: calc(82 / 56.83 * var(--cell));
     --say-hi-title-top: calc(var(--say-hi-box-top) - (6 + 0.78 * 82) / 56.83 * var(--cell));
+    /* הפולרויד (ME 2 בפריים say-hi-m): 156x178.5, מסובב 29.72 מעלות, המרכז ב-(207, 446.2).
+       באותו יחס למשבצת כמו הכותרת: 10.5 מימין למרכז המסך, ו-158.2 מתחת לקו העליון של המלבן (288).
+       נחתך בקצה הכתום יחד עם שכבת הכדורים, כך שהכתום עולה מעליו בגלילה */
+    --photo-center-x: calc(50% + 10.5 / 56.83 * var(--cell));
+    --photo-center-y: calc(var(--say-hi-box-top) + 158.2 / 56.83 * var(--cell));
+    --photo-width: calc(156.1 / 56.83 * var(--cell));
+    --photo-height: calc(178.5 / 56.83 * var(--cell));
+    --photo-rotation: 29.72deg;
 
     /* הטקסטים ברצועה הכתומה: פיקסל בפריים say-hi-m בפיגמה (393 לרוחב) */
     --about-type-px: calc(100vw / 393);
@@ -2701,7 +2703,8 @@ body {
   white-space: nowrap;
 }
 
-/* ----- הפולרויד: ממוקם לפי המרכז שלו, ומסובב -----
+/* ----- הפולרויד (ב-Say Hi): ממוקם לפי המרכז שלו, ומסובב -----
+   --photo-center-x, --photo-center-y: המרכז שלו בשכבת הכדורים (שקבועה על המסך).
    --photo-swing היא הזווית הנוספת כשהעכבר דוחף את התמונה (script.js).
    הסיבוב הנוסף הוא סביב הפינה השמאלית העליונה של הפולרויד (כולל ההטיה שלו),
    כאילו הוא תלוי ממנה: זזים לפינה, מסובבים, וחוזרים למרכז. */
@@ -2709,8 +2712,8 @@ body {
   --photo-swing: 0deg;
   position: absolute;
   z-index: var(--layer-photo);
-  left: calc(var(--photo-center-column) * var(--cell));
-  top: calc(var(--photo-center-row) * var(--cell));
+  left: var(--photo-center-x);
+  top: var(--photo-center-y);
   width: var(--photo-width);
   height: var(--photo-height);
   object-fit: cover;
@@ -6914,6 +6917,11 @@ body {
 }
 
 .say-hi-about-text--intro { margin-left: var(--about-intro-left); margin-top: var(--about-intro-top); width: var(--about-intro-width); }
+
+/* הטור השמאלי: השורות נשברות רק איפה שיש br, בדיוק כמו בפיגמה (גם במחשב) */
+.say-hi-about-text--intro {
+  white-space: nowrap;
+}
 .say-hi-about-text--work  { margin-left: calc(var(--grid-left) + var(--about-work-left)); margin-top: var(--about-work-top); width: var(--about-work-width); }
 .say-hi-about-text--tools { justify-self: end; margin-right: var(--about-tools-right); margin-top: var(--about-tools-top); width: var(--about-tools-width); }
 

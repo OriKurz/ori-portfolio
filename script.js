@@ -74,11 +74,12 @@ if (indexBar) {
 }
 
 // =========================================
-// הפולרויד בעמוד הבית: נדחף כמו דף נייר כבד שנעוץ בנקודה אחת.
+// הפולרויד ב-Say Hi: נדחף כמו דף נייר כבד שנעוץ בנקודה אחת.
 // נקודת הציר היא הפינה השמאלית העליונה של התמונה (ראו .photo ב-styles.css).
-// הטווח של הנדנוד מ-styles.css (--photo-swing-direction, --photo-swing-max): במחשב רק לכיוון
-// אחד, הרחק מ-ORI KURZ. התמונה נשארת כולה בתוך המסך, והנקודה הכי גבוהה שלה עולה לכל היותר
-// קצת מעל הקצה העליון של ה-Z. בקצה הטווח היא נעצרת ברכות וחוזרת קצת אחורה.
+// הטווח של הנדנוד מ-styles.css (--photo-swing-direction, --photo-swing-max). התמונה נשארת
+// כולה בתוך המסך, ולא נוגעת בטקסט (data-photo-obstacle: הכותרת, השורה שמתחתיה והטורים ברצועה הכתומה).
+// אם יש בעמוד ORI KURZ, הנקודה הכי גבוהה שלה עולה לכל היותר קצת מעל הקצה העליון של ה-Z.
+// בקצה הטווח היא נעצרת ברכות וחוזרת קצת אחורה.
 // אין קפיץ: התמונה נשארת בזווית שאליה נדחפה, ורק דחיפה נוספת מזיזה אותה.
 // =========================================
 
@@ -137,15 +138,48 @@ if (photo) {
     return typeBag.shift();
   }
 
-  // האם התמונה כולה בתוך המסך בזווית נוספת angleToCheck
-  function fitsOnScreen(photoBox, angleToCheck) {
+  // האם התמונה כולה בתוך המסך בזווית נוספת angleToCheck.
+  // screen: הגבולות (ברירת מחדל: החלון)
+  function fitsOnScreen(photoBox, angleToCheck, screen) {
+    const area = screen || { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
     const radians = ((photoBox.tilt + angleToCheck) * Math.PI) / 180;
     const cos = Math.cos(radians);
     const sin = Math.sin(radians);
     return [[0, 0], [photoBox.width, 0], [0, photoBox.height], [photoBox.width, photoBox.height]].every(function (corner) {
       const x = photoBox.pivotX + corner[0] * cos - corner[1] * sin;
       const y = photoBox.pivotY + corner[0] * sin + corner[1] * cos;
-      return x >= 0 && x <= window.innerWidth && y >= 0 && y <= window.innerHeight;
+      return x >= area.left && x <= area.right && y >= area.top && y <= area.bottom;
+    });
+  }
+
+  // ארבע הפינות של התמונה במסך, בזווית נוספת angleToCheck
+  function photoCorners(photoBox, angleToCheck) {
+    const radians = ((photoBox.tilt + angleToCheck) * Math.PI) / 180;
+    const cos = Math.cos(radians);
+    const sin = Math.sin(radians);
+    return [[0, 0], [photoBox.width, 0], [photoBox.width, photoBox.height], [0, photoBox.height]].map(function (corner) {
+      return { x: photoBox.pivotX + corner[0] * cos - corner[1] * sin, y: photoBox.pivotY + corner[0] * sin + corner[1] * cos };
+    });
+  }
+
+  // האם התמונה בזווית נוספת angleToCheck לא נוגעת באף אחד מהמלבנים (rects).
+  // שני מלבנים לא נוגעים זה בזה אם יש כיוון שבו ההטלות שלהם לא חופפות:
+  // בודקים את הכיוונים של הצלעות של שניהם (המלבן הישר: אופקי ואנכי)
+  function clearOf(rects, photoBox, angleToCheck) {
+    const corners = photoCorners(photoBox, angleToCheck);
+    const axes = [{ x: 1, y: 0 }, { x: 0, y: 1 },
+      { x: corners[1].x - corners[0].x, y: corners[1].y - corners[0].y },
+      { x: corners[3].x - corners[0].x, y: corners[3].y - corners[0].y }];
+    return rects.every(function (rect) {
+      const rectCorners = [{ x: rect.left, y: rect.top }, { x: rect.right, y: rect.top },
+        { x: rect.right, y: rect.bottom }, { x: rect.left, y: rect.bottom }];
+      return axes.some(function (axis) {
+        const project = function (point) { return point.x * axis.x + point.y * axis.y; };
+        const photoSpan = corners.map(project);
+        const rectSpan = rectCorners.map(project);
+        return Math.max.apply(null, photoSpan) <= Math.min.apply(null, rectSpan) ||
+          Math.max.apply(null, rectSpan) <= Math.min.apply(null, photoSpan);
+      });
     });
   }
 
@@ -168,24 +202,50 @@ if (photo) {
   }
 
   // הטווח המותר של הזווית הנוספת (מהזווית בעיצוב): לפי הכיוון והזווית המקסימלית מ-styles.css,
-  // עד הזווית שבה פינה של התמונה הייתה יוצאת מהמסך או עולה מעל הגבול שליד ה-Z.
-  // כשהנדנוד לשני הצדדים, הזווית המקסימלית זהה בשניהם (הקטנה מביניהם).
+  // עד הזווית שבה פינה של התמונה הייתה יוצאת מהמסך, נוגעת בטקסט או עולה מעל הגבול שליד ה-Z.
+  // כשהנדנוד לשני הצדדים, הזווית המקסימלית זהה בשניהם (הקטנה מביניהם),
+  // אלא אם --photo-swing-symmetric הוא 0: אז כל צד עד הגבול שלו.
+  // טקסט שהתמונה כבר נוגעת בו בזווית שבעיצוב לא נבדק, ומסך קטן מדי מתרחב עד המקום שלה בעיצוב,
+  // כדי שהיא עדיין תתנדנד
   // soft: באיזה קצה פועל הקפיץ הרך (לא בזווית שבעיצוב, כשהנדנוד רק לכיוון אחד).
   // נמדד מחדש כשגודל החלון משתנה
   function measureSwingRange() {
     const styles = getComputedStyle(photo);
     const direction = parseFloat(styles.getPropertyValue("--photo-swing-direction")) || 0;
     const max = parseFloat(styles.getPropertyValue("--photo-swing-max")) || 0;
+    const symmetric = styles.getPropertyValue("--photo-swing-symmetric").trim() !== "0";
     const photoBox = getPhotoGeometry();
     const limit = topLimit(photoBox);
+    // הטקסט עצמו (ולא הקופסה שלו, שיכולה להיות צרה או רחבה ממנו).
+    // data-photo-obstacle="caps" (כותרת של שורה אחת באותיות גדולות): רק האותיות, מהקצה העליון
+    // שלהן עד הבסיס, ולא כל גובה השורה. ב-Telegraf (מדדי hhea: 760/200) גובה אות גדולה 0.665em
+    const obstacles = Array.from(document.querySelectorAll("[data-photo-obstacle]"), function (element) {
+      const range = document.createRange();
+      range.selectNodeContents(element);
+      const box = range.getBoundingClientRect();
+      if (element.dataset.photoObstacle !== "caps") return box;
+      const fontSize = parseFloat(getComputedStyle(element).fontSize);
+      const baseline = box.top + (box.height - 0.96 * fontSize) / 2 + 0.76 * fontSize;
+      return { left: box.left, right: box.right, top: baseline - 0.665 * fontSize, bottom: baseline };
+    }).filter(function (rect) {
+      return clearOf([rect], photoBox, 0);
+    });
+    const restCorners = photoCorners(photoBox, 0);
+    const screen = {
+      left: Math.min(0, Math.min.apply(null, restCorners.map(function (c) { return c.x; }))),
+      right: Math.max(window.innerWidth, Math.max.apply(null, restCorners.map(function (c) { return c.x; }))),
+      top: Math.min(0, Math.min.apply(null, restCorners.map(function (c) { return c.y; }))),
+      bottom: Math.max(window.innerHeight, Math.max.apply(null, restCorners.map(function (c) { return c.y; }))),
+    };
     function allowed(angleToCheck) {
-      return fitsOnScreen(photoBox, angleToCheck) && highestPoint(photoBox, angleToCheck) >= limit;
+      return fitsOnScreen(photoBox, angleToCheck, screen) && highestPoint(photoBox, angleToCheck) >= limit &&
+        clearOf(obstacles, photoBox, angleToCheck);
     }
     let low = 0;
     let high = 0;
     while (direction <= 0 && low > -max && allowed(low - 0.5)) low -= 0.5;
     while (direction >= 0 && high < max && allowed(high + 0.5)) high += 0.5;
-    if (direction === 0) {
+    if (direction === 0 && symmetric) {
       const both = Math.min(-low, high);
       low = -both;
       high = both;
