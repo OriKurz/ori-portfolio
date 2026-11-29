@@ -9,6 +9,9 @@
   <link rel="icon" type="image/png" sizes="32x32" href="Images/favicon/favicon-32.png?v=3">
   <link rel="icon" type="image/png" sizes="16x16" href="Images/favicon/favicon-16.png?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="Images/favicon/apple-touch-icon.png?v=4">
+  <!-- הפונטים של הטקסט נטענים ראשונים (לפני הסרטונים והתמונות), כי הטקסט מחכה להם -->
+  <link rel="preload" href="fonts/PPTelegraf-Regular.otf" as="font" type="font/otf" crossorigin>
+  <link rel="preload" href="fonts/PPTelegraf-UltraBold.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <!-- מעבר בין עמודים: נטען ב-head כדי לכסות את העמוד החדש מהציור הראשון -->
   <script src="page-transition.js"></script>
@@ -189,9 +192,10 @@
         </div>
 
         <!-- הטלפונים: השפה האיורית והאינסטגרם, ובאמצע ביניהם הכותרת והכפתור של האינסטגרם.
-             כל סרטון כבר בתוך מסגרת של טלפון, ומתנגן לבד בלופ -->
-        <video class="shunra-phone-video shunra-phone-video--illustrations" src="video/shunra-illustrations.mp4" autoplay muted loop playsinline aria-label="Shunra illustrative language"></video>
-        <video class="shunra-phone-video shunra-phone-video--instagram" src="video/shunra-instagram.mp4" autoplay muted loop playsinline aria-label="Shunra Instagram page"></video>
+             כל סרטון כבר בתוך מסגרת של טלפון, ומתנגן לבד בלופ.
+             data-src: הסרטון מתחיל לרדת רק אחרי הפונטים, וכשהוא קרוב למסך (script.js) -->
+        <video class="shunra-phone-video shunra-phone-video--illustrations" data-src="video/shunra-illustrations.mp4" autoplay muted loop playsinline preload="none" aria-label="Shunra illustrative language"></video>
+        <video class="shunra-phone-video shunra-phone-video--instagram" data-src="video/shunra-instagram.mp4" autoplay muted loop playsinline preload="none" aria-label="Shunra Instagram page"></video>
 
         <!-- המדבקות סביב הלוגו השני: בתוך הפריים של הכותרת (שורות 57 עד 66 של הגריד).
              shunra-stickers.js מטפל בכל האינטראקציה: לחיצה ארוכה מרימה מדבקה, גוררים אותה בתוך הפריים,

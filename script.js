@@ -14,6 +14,69 @@ window.addEventListener("pointerdown", function (event) {
 document.addEventListener("touchstart", function () {}, { passive: true });
 
 // =========================================
+// הפונטים של הטקסט (PP Telegraf Regular ו-UltraBold): מחכים שהם באמת נטענו.
+// document.fonts.ready לבד יכול להיגמר מוקדם מדי, לפני שהדפדפן ביקש אותם,
+// ולכן מבקשים אותם במפורש. ההופעה של השורות והסרטונים מחכים לזה
+// =========================================
+
+const textFontsReady = document.fonts && document.fonts.load
+  ? Promise.all([
+    document.fonts.load('400 1em "PP Telegraf"'),
+    document.fonts.load('800 1em "PP Telegraf"'),
+  ]).then(function () { return document.fonts.ready; }, function () {})
+  : Promise.resolve();
+
+// =========================================
+// הסרטונים בעמודי הפרויקטים (data-src): לא מתחילים לרדת לפני שהפונטים נטענו,
+// כדי שהטקסט יופיע ראשון. אחר כך כל סרטון מתחיל לרדת כשהוא במסך, או בערך מסך אחד מתחתיו.
+// אחרי שהוא נטען הוא מתנהג כרגיל (autoplay, muted, loop, playsinline מה-HTML).
+// data-preload: ה-preload שלו אחרי שהוא מתחיל (בלי: ברירת המחדל של הדפדפן)
+// =========================================
+
+const lazyVideos = document.querySelectorAll("video[data-src]");
+
+if (lazyVideos.length) {
+  // האזור שבו הסרטון נגלל: במחשב העמודה של הגריד נגללת בתוך עצמה, במובייל כל העמוד
+  const scrollAreaOf = function (element) {
+    for (let parent = element.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
+      const overflow = getComputedStyle(parent).overflowY;
+      if ((overflow === "auto" || overflow === "scroll") && parent.scrollHeight > parent.clientHeight) return parent;
+    }
+    return null;
+  };
+
+  const loadVideo = function (video) {
+    if (!video.dataset.src) return;
+    // אם סקריפט אחר כבר ביקש להוריד אותו (למשל הנגן של The Perfect Crime), לא משנים
+    if (video.preload === "none") {
+      if (video.dataset.preload) video.preload = video.dataset.preload;
+      else video.removeAttribute("preload");
+    }
+    video.src = video.dataset.src;
+    delete video.dataset.src;
+    if (video.autoplay) {
+      const playing = video.play();
+      if (playing) playing.catch(function () {});
+    }
+  };
+
+  textFontsReady.then(function () {
+    if (!("IntersectionObserver" in window)) {
+      lazyVideos.forEach(loadVideo);
+      return;
+    }
+    lazyVideos.forEach(function (video) {
+      const observer = new IntersectionObserver(function (entries) {
+        if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+        observer.disconnect();
+        loadVideo(video);
+      }, { root: scrollAreaOf(video), rootMargin: "0px 0px 100% 0px" });
+      observer.observe(video);
+    });
+  });
+}
+
+// =========================================
 // בר האינדקס בעמוד מבואה לפרויקט: כל כדור הוא פרויקט.
 // בכל רגע רק כדור אחד פתוח ומורחב לפס עם שם הפרויקט.
 // בטעינה The Perfect Crime נפתח אחרי השהיה קצרה. hover על כדור אחר פותח אותו,
@@ -2646,8 +2709,7 @@ if (revealParagraphElements.length) {
   document.addEventListener("scroll", scheduleRevealCheck, { capture: true, passive: true });
   window.addEventListener("resize", scheduleRevealCheck);
 
-  const revealFontsReady = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
-  revealFontsReady.then(function () {
+  textFontsReady.then(function () {
     wrapAll();
     // מתחילים מיד כשהמעבר בין העמודים נגמר, בלי השהיה נוספת
     whenPageVisible(function () {

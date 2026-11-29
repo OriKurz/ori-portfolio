@@ -9,6 +9,9 @@
   <link rel="icon" type="image/png" sizes="32x32" href="Images/favicon/favicon-32.png?v=3">
   <link rel="icon" type="image/png" sizes="16x16" href="Images/favicon/favicon-16.png?v=3">
   <link rel="apple-touch-icon" sizes="180x180" href="Images/favicon/apple-touch-icon.png?v=4">
+  <!-- הפונטים של הטקסט נטענים ראשונים (לפני הסרטונים והתמונות), כי הטקסט מחכה להם -->
+  <link rel="preload" href="fonts/PPTelegraf-Regular.otf" as="font" type="font/otf" crossorigin>
+  <link rel="preload" href="fonts/PPTelegraf-UltraBold.otf" as="font" type="font/otf" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <!-- מעבר בין עמודים: נטען ב-head כדי לכסות את העמוד החדש מהציור הראשון -->
   <script src="page-transition.js"></script>
@@ -83,9 +86,10 @@
 
           <!-- ----- הסרטון: כבוי בטעינה (רואים את הפריים הראשון).
                לחיצה מפעילה עם סאונד, לחיצה נוספת עוצרת (script.js).
-               #t=0.001 גורם לדפדפנים (גם בטלפון) להציג את הפריים הראשון ----- -->
+               #t=0.001 גורם לדפדפנים (גם בטלפון) להציג את הפריים הראשון.
+               data-src: הסרטון מתחיל לרדת רק אחרי הפונטים, וכשהוא קרוב למסך (script.js) ----- -->
           <div class="grid-box video-player" role="button" tabindex="0" aria-label="Play / pause video">
-            <video class="video-player-video" src="video/TPC-full.mp4#t=0.001" loop playsinline preload="metadata" poster="video/TPC-poster.webp"
+            <video class="video-player-video" data-src="video/TPC-full.mp4#t=0.001" loop playsinline preload="none" data-preload="metadata" poster="video/TPC-poster.webp"
               disablepictureinpicture disableremoteplayback></video>
 
             <!-- משולש ה-Play: מופיע כשהסרטון עצור, ונעלם כשהוא רץ -->
