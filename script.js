@@ -75,7 +75,7 @@ if (indexBar) {
 
 // =========================================
 // הפולרויד ב-Say Hi: נדחף כמו דף נייר כבד שנעוץ בנקודה אחת.
-// נקודת הציר היא הפינה השמאלית העליונה של התמונה (ראו .photo ב-styles.css).
+// נקודת הציר היא הפינה העליונה הגבוהה יותר של התמונה (--photo-pivot-x, ראו .photo ב-styles.css).
 // הטווח של הנדנוד מ-styles.css (--photo-swing-direction, --photo-swing-max). התמונה נשארת
 // כולה בתוך המסך, ולא נוגעת בטקסט (data-photo-obstacle: הכותרת, השורה שמתחתיה והטורים ברצועה הכתומה).
 // אם יש בעמוד ORI KURZ, הנקודה הכי גבוהה שלה עולה לכל היותר קצת מעל הקצה העליון של ה-Z.
@@ -142,22 +142,20 @@ if (photo) {
   // screen: הגבולות (ברירת מחדל: החלון)
   function fitsOnScreen(photoBox, angleToCheck, screen) {
     const area = screen || { left: 0, top: 0, right: window.innerWidth, bottom: window.innerHeight };
-    const radians = ((photoBox.tilt + angleToCheck) * Math.PI) / 180;
-    const cos = Math.cos(radians);
-    const sin = Math.sin(radians);
-    return [[0, 0], [photoBox.width, 0], [0, photoBox.height], [photoBox.width, photoBox.height]].every(function (corner) {
-      const x = photoBox.pivotX + corner[0] * cos - corner[1] * sin;
-      const y = photoBox.pivotY + corner[0] * sin + corner[1] * cos;
-      return x >= area.left && x <= area.right && y >= area.top && y <= area.bottom;
+    return photoCorners(photoBox, angleToCheck).every(function (corner) {
+      return corner.x >= area.left && corner.x <= area.right && corner.y >= area.top && corner.y <= area.bottom;
     });
   }
 
-  // ארבע הפינות של התמונה במסך, בזווית נוספת angleToCheck
+  // ארבע הפינות של התמונה במסך, בזווית נוספת angleToCheck.
+  // photoBox.left: איפה הצלע השמאלית של התמונה ביחס לנקודת הציר (0, או מינוס הרוחב כשהציר בימין)
   function photoCorners(photoBox, angleToCheck) {
     const radians = ((photoBox.tilt + angleToCheck) * Math.PI) / 180;
     const cos = Math.cos(radians);
     const sin = Math.sin(radians);
-    return [[0, 0], [photoBox.width, 0], [photoBox.width, photoBox.height], [0, photoBox.height]].map(function (corner) {
+    const left = photoBox.left;
+    const right = photoBox.left + photoBox.width;
+    return [[left, 0], [right, 0], [right, photoBox.height], [left, photoBox.height]].map(function (corner) {
       return { x: photoBox.pivotX + corner[0] * cos - corner[1] * sin, y: photoBox.pivotY + corner[0] * sin + corner[1] * cos };
     });
   }
@@ -185,9 +183,7 @@ if (photo) {
 
   // הנקודה הכי גבוהה של התמונה (y במסך) בזווית נוספת angleToCheck
   function highestPoint(photoBox, angleToCheck) {
-    const radians = ((photoBox.tilt + angleToCheck) * Math.PI) / 180;
-    return photoBox.pivotY + Math.min(0, photoBox.width * Math.sin(radians), photoBox.height * Math.cos(radians),
-      photoBox.width * Math.sin(radians) + photoBox.height * Math.cos(radians));
+    return Math.min.apply(null, photoCorners(photoBox, angleToCheck).map(function (corner) { return corner.y; }));
   }
 
   // הגבול העליון של התמונה: קצת מעל הקצה העליון של האות Z (גובה אות גדולה ב-Telegraf: 0.665em).
@@ -203,8 +199,7 @@ if (photo) {
 
   // הטווח המותר של הזווית הנוספת (מהזווית בעיצוב): לפי הכיוון והזווית המקסימלית מ-styles.css,
   // עד הזווית שבה פינה של התמונה הייתה יוצאת מהמסך, נוגעת בטקסט או עולה מעל הגבול שליד ה-Z.
-  // כשהנדנוד לשני הצדדים, הזווית המקסימלית זהה בשניהם (הקטנה מביניהם),
-  // אלא אם --photo-swing-symmetric הוא 0: אז כל צד עד הגבול שלו.
+  // כשהנדנוד לשני הצדדים, הזווית המקסימלית זהה בשניהם (הקטנה מביניהם).
   // טקסט שהתמונה כבר נוגעת בו בזווית שבעיצוב לא נבדק, ומסך קטן מדי מתרחב עד המקום שלה בעיצוב,
   // כדי שהיא עדיין תתנדנד
   // soft: באיזה קצה פועל הקפיץ הרך (לא בזווית שבעיצוב, כשהנדנוד רק לכיוון אחד).
@@ -213,7 +208,6 @@ if (photo) {
     const styles = getComputedStyle(photo);
     const direction = parseFloat(styles.getPropertyValue("--photo-swing-direction")) || 0;
     const max = parseFloat(styles.getPropertyValue("--photo-swing-max")) || 0;
-    const symmetric = styles.getPropertyValue("--photo-swing-symmetric").trim() !== "0";
     const photoBox = getPhotoGeometry();
     const limit = topLimit(photoBox);
     // הטקסט עצמו (ולא הקופסה שלו, שיכולה להיות צרה או רחבה ממנו).
@@ -245,7 +239,7 @@ if (photo) {
     let high = 0;
     while (direction <= 0 && low > -max && allowed(low - 0.5)) low -= 0.5;
     while (direction >= 0 && high < max && allowed(high + 0.5)) high += 0.5;
-    if (direction === 0 && symmetric) {
+    if (direction === 0) {
       const both = Math.min(-low, high);
       low = -both;
       high = both;
@@ -254,18 +248,21 @@ if (photo) {
   }
 
   // מחשב איפה נמצאת התמונה במסך: נקודת הציר, הגודל וההטיה
+  // --photo-pivot-x: הפינה שהתמונה תלויה ממנה (50% = הימנית העליונה, -50% = השמאלית העליונה)
   function getPhotoGeometry() {
     const home = photo.offsetParent.getBoundingClientRect();
     const width = photo.offsetWidth;
     const height = photo.offsetHeight;
     const tilt = parseFloat(getComputedStyle(photo).getPropertyValue("--photo-rotation"));
     const tiltRadians = (tilt * Math.PI) / 180;
-    // מרכז התמונה, ומשם חצי רוחב שמאלה וחצי גובה "למעלה" בכיוון של ההטיה: הפינה השמאלית העליונה
+    const side = parseFloat(getComputedStyle(photo).getPropertyValue("--photo-pivot-x")) > 0 ? 1 : -1;
+    // מרכז התמונה, ומשם חצי רוחב הצידה וחצי גובה "למעלה" בכיוון של ההטיה: הפינה העליונה של הציר
     const centerX = home.left + photo.offsetLeft;
     const centerY = home.top + photo.offsetTop;
     return {
-      pivotX: centerX - (width / 2) * Math.cos(tiltRadians) + (height / 2) * Math.sin(tiltRadians),
-      pivotY: centerY - (width / 2) * Math.sin(tiltRadians) - (height / 2) * Math.cos(tiltRadians),
+      pivotX: centerX + side * (width / 2) * Math.cos(tiltRadians) + (height / 2) * Math.sin(tiltRadians),
+      pivotY: centerY + side * (width / 2) * Math.sin(tiltRadians) - (height / 2) * Math.cos(tiltRadians),
+      left: side > 0 ? -width : 0,
       width: width,
       height: height,
       tilt: tilt,
@@ -281,7 +278,7 @@ if (photo) {
     const dx = x - photoBox.pivotX;
     const dy = y - photoBox.pivotY;
     // מסובבים את הנקודה בחזרה, כאילו התמונה ישרה. across: המרחק מהקו האמצעי של התמונה
-    const fromLeft = dx * Math.cos(radians) - dy * Math.sin(radians);
+    const fromLeft = dx * Math.cos(radians) - dy * Math.sin(radians) - photoBox.left;
     const down = dx * Math.sin(radians) + dy * Math.cos(radians);
     return {
       inside: fromLeft >= 0 && fromLeft <= photoBox.width && down >= 0 && down <= photoBox.height,

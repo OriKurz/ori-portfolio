@@ -1735,16 +1735,17 @@
      ביחס למלבן הוורוד (477, והקו התחתון שלו 373), כמו בפיגמה: הפינה העליונה נוגעת בקו התחתון של המלבן.
      בתוך שכבת הכדורים (script.js לא מזיז אותו): מתחת לכדורים, ומעל הכתום כמו בפיגמה.
      הנדנוד (script.js): הכיוון המותר (1 = עם כיוון השעון, -1 = נגד, 0 = לשני הצדדים)
-     והזווית המקסימלית במעלות. כל צד עד הגבול שלו (--photo-swing-symmetric: 0).
-     script.js עוצר אותו לפני שהוא יוצא מהמסך או נוגע בטקסט (data-photo-obstacle) */
+     והזווית המקסימלית במעלות, אותו טווח לשני הצדדים. script.js מקטין אותו כך שהתמונה
+     לא יוצאת מהמסך ולא נוגעת בטקסט (data-photo-obstacle).
+     --photo-pivot-x: נקודת התלייה, הפינה העליונה הגבוהה יותר (50% = הימנית, -50% = השמאלית) */
   --photo-center-x: calc(var(--grid-left) + var(--say-hi-box-column) * var(--cell) + (881.2 - 477) * var(--u));
   --photo-center-y: calc(var(--grid-top) + (var(--say-hi-box-row) + 1) * var(--cell) + (549 - 373) * var(--u));
   --photo-width: calc(266 * var(--u));
   --photo-height: calc(304.2 * var(--u));
   --photo-rotation: -11.73deg;
   --photo-swing-direction: 0;
-  --photo-swing-max: 90;
-  --photo-swing-symmetric: 0;
+  --photo-swing-max: 45;
+  --photo-pivot-x: 50%;
   --layer-photo: 2; /* מתחת לכדורים (--layer-contact-balls: 3) */
 
   /* הגובה: העמוד תמיד בגובה המסך, בלי גלילה. הגריד הוורוד מתחיל בשורה שלמה בראש המסך.
@@ -1840,6 +1841,8 @@
     --photo-width: calc(156.1 / 56.83 * var(--cell));
     --photo-height: calc(178.5 / 56.83 * var(--cell));
     --photo-rotation: 29.72deg;
+    /* מסובב לכיוון השני, אז הפינה הגבוהה יותר היא השמאלית העליונה */
+    --photo-pivot-x: -50%;
 
     /* הטקסטים ברצועה הכתומה: פיקסל בפריים say-hi-m בפיגמה (393 לרוחב) */
     --about-type-px: calc(100vw / 393);
@@ -2706,8 +2709,8 @@ body {
 /* ----- הפולרויד (ב-Say Hi): ממוקם לפי המרכז שלו, ומסובב -----
    --photo-center-x, --photo-center-y: המרכז שלו בשכבת הכדורים (שקבועה על המסך).
    --photo-swing היא הזווית הנוספת כשהעכבר דוחף את התמונה (script.js).
-   הסיבוב הנוסף הוא סביב הפינה השמאלית העליונה של הפולרויד (כולל ההטיה שלו),
-   כאילו הוא תלוי ממנה: זזים לפינה, מסובבים, וחוזרים למרכז. */
+   הסיבוב הנוסף הוא סביב הפינה העליונה של הפולרויד שהוא תלוי ממנה (--photo-pivot-x, כולל ההטיה שלו):
+   זזים לפינה, מסובבים, וחוזרים למרכז. */
 .photo {
   --photo-swing: 0deg;
   position: absolute;
@@ -2720,9 +2723,9 @@ body {
   transform:
     translate(-50%, -50%)
     rotate(var(--photo-rotation))
-    translate(-50%, -50%)
+    translate(var(--photo-pivot-x, -50%), -50%)
     rotate(var(--photo-swing))
-    translate(50%, 50%);
+    translate(calc(-1 * var(--photo-pivot-x, -50%)), 50%);
 }
 
 /* ----- הכותרת "ORI KURZ": כל אות במשבצת משלה -----
