@@ -1746,9 +1746,10 @@
   --say-hi-text-right: calc((930 - 875.2) * var(--u));
 
   /* הכותרת SAY HI: מיושרת לימין, לנקודה 1100px בפיגמה.
-     לגובה: כמו בפיגמה ביחס למלבן שמתחתיה, הקצה העליון של השורה 203px מעל הקו העליון של המלבן
-     (שורה אחת למטה מהפיגמה, יחד עם המלבן) */
-  --say-hi-title-top: calc(var(--say-hi-box-row) * var(--cell) - 203 * var(--u));
+     לגובה: האותיות עצמן (מהקצה העליון עד הבסיס) ממורכזות בשתי השורות שמעל המלבן,
+     כלומר המרכז שלהן על הקו שבין השתיים. בפונט (Telegraf UltraBold, גובה שורה 100%)
+     הבסיס 0.78em מראש השורה וגובה האותיות 0.665em, אז המרכז שלהן 0.4475em מראש השורה (220px) */
+  --say-hi-title-top: calc((var(--say-hi-box-row) - 1) * var(--cell) - (0.78 - 0.665 / 2) * 220 * var(--u));
   --say-hi-title-right: calc((1440 - 1100) * var(--u));
   --say-hi-title-align: right;
 
@@ -1977,9 +1978,12 @@
   --projects-title-row: calc((112 - 4) / 96);
   --projects-subtitle-column: calc(400 / 96);
   --projects-subtitle-row: calc((137 - 4) / 96);
-  /* ORI KURZ ב-(924, 115) */
+  /* ORI KURZ ב-(924, 115). במחשב הקצה הימני של ה-Z צמוד לקו של טור 14 (שבו נגמרת התמונה),
+     טור אחד לפני הקצה הימני. 0.034em: הרווח הריק מימין ל-Z בפונט (Telegraf UltraBold) */
   --projects-name-column: calc(924 / 96);
   --projects-name-row: calc((115 - 4) / 96);
+  --projects-name-right-line: 14;
+  --projects-name-right-bearing: 0.034em;
 
   /* הגלריה: כל תמונה ריבוע של 6 משבצות (מקו לקו), עם מסגרת כחולה כהה בעובי הקו.
      המלבנים של הכותרת 10 מתחת לתמונה */
@@ -7582,10 +7586,11 @@ html.stk-dragging .custom-cursor.is-round.is-sticker .custom-cursor-ball {
   font-weight: 800;
 }
 
+/* במחשב: מיושר לימין, לפי האות האחרונה כמו שהיא נראית */
 .projects-name {
   position: absolute;
   margin: 0;
-  left: calc(var(--projects-name-column) * var(--cell));
+  right: calc((var(--design-columns) - var(--projects-name-right-line)) * var(--cell) - var(--projects-name-right-bearing));
   top: calc(var(--projects-name-row) * var(--cell));
   white-space: nowrap;
 }
@@ -7718,6 +7723,12 @@ html.stk-dragging .custom-cursor.is-round.is-sticker .custom-cursor-ball {
   /* לחיצה על תמונה: 0.933 (ולא הכלל הכללי) */
   .projects-image:where(:active, .is-pressed) {
     scale: var(--projects-image-pressed-scale);
+  }
+
+  /* במובייל ORI KURZ מיושר לשמאל, כמו בפיגמה */
+  .projects-name {
+    left: calc(var(--projects-name-column) * var(--cell));
+    right: auto;
   }
 
   /* ORI ו-KURZ בשתי שורות, כמו בפיגמה */
