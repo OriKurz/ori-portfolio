@@ -5270,6 +5270,22 @@ body {
 .touch-grass-story--2 { --story-left: 468; --story-top: 1790; }
 .touch-grass-story--3 { --story-left: 276; --story-top: 2610; }
 
+/* במחשב: כל טלפון בגודל הרגיל (--story-width), או קטן יותר כדי שייכנס כולו לגובה החלון.
+   שני הטלפונים העליונים ממורכזים בגריד, עם שליש משבצת ביניהם.
+   השלישי נשאר עם אותו מרכז כמו בגודל הרגיל */
+@media (min-width: 1025px), (orientation: landscape) {
+  .page-touch-grass .touch-grass-story {
+    --story-size: min(var(--story-width), 100vh * 379 / 773);
+    --story-gap: calc(var(--cell) / 3);
+    --grid-center: calc((var(--grid-columns) * var(--cell) + var(--line)) / 2);
+    width: var(--story-size);
+  }
+
+  .page-touch-grass .touch-grass-story--1 { left: calc(var(--grid-center) - var(--story-gap) / 2 - var(--story-size)); }
+  .page-touch-grass .touch-grass-story--2 { left: calc(var(--grid-center) + var(--story-gap) / 2); }
+  .page-touch-grass .touch-grass-story--3 { left: calc(var(--story-left) * var(--u) + (var(--story-width) - var(--story-size)) / 2); }
+}
+
 /* האיור האדום: מאחורי תחנת האוטובוס והטקסטורות. החלון שלו נחתך בקצה הימני של הגריד */
 .touch-grass-geza {
   position: absolute;
