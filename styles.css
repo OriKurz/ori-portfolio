@@ -1495,9 +1495,13 @@
     --instagram-button-columns: 4;
 
     /* הסרטונים (220x460 בפיגמה, פינות של 33). האינסטגרם 17 מתחת לשורה של הכותרת שלו.
-       השפה האיורית (אין לה שכבה בפריים) במקום הריק שמתחת לכפתור, באותו מיקום ביחס לשורה שמעליה */
+       השפה האיורית (אין לה שכבה בפריים) במקום הריק שמתחת לכפתור, באותו מיקום ביחס לשורה שמעליה.
+       לרוחב: ממורכזים על ארבעת הטורים של הכפתור, ולא חורגים מהקו השמאלי שלהם */
     --phone-video-width: calc(220 * var(--px));
-    --instagram-video-left: calc(108.7 * var(--px));
+    --instagram-video-left: max(
+      calc(var(--instagram-button-column) * var(--cell) + var(--line)),
+      calc((var(--instagram-button-column) + var(--instagram-button-columns) / 2) * var(--cell) + var(--line) / 2 - var(--phone-video-width) / 2)
+    );
     --instagram-video-top: calc((var(--shunra-instagram-row) + 1) * var(--cell) + 17 * var(--px));
     --instagram-video-radius: calc(33 * var(--px));
     --illustrations-video-left: var(--instagram-video-left);
@@ -5804,6 +5808,16 @@ body {
   .page-shunra .shunra-merch-image--net-bag-2  { --image-left: 192.72; --image-width: 182.98; --image-bottom: 10.62; }
   .page-shunra .shunra-merch-image--net-bag-1  { --image-left: 17.72;  --image-width: 107.21; --image-bottom: 10.78; }
   .page-shunra .shunra-merch-image--bandanas-2 { --image-left: 202.72; --image-width: 172.85; }
+
+  /* ב-prefers-reduced-motion: ה-Hover שנדלק לפי הגלילה מתחלף בלי אנימציה */
+  @media (prefers-reduced-motion: reduce) {
+    .page-shunra .shunra-product-number,
+    .page-shunra .shunra-product-image,
+    .page-shunra .shunra-product-label,
+    .page-shunra .shunra-merch-image {
+      transition: none;
+    }
+  }
 
   /* ----- המדבקות: ביחס לקו שמעל Illustrative Language, עד Color palette ----- */
   .page-shunra .shunra-stickers-area {

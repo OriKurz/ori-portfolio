@@ -2346,23 +2346,101 @@ if (projectsGallery) {
 // Hover על מוצר או על המספר שלו (רק עכבר) מוסיף לקבוצה is-hover:
 // המוצר גדל ומוטה, המספר כתום והמלבן עם השם נפתח (styles.css).
 // Focus מהמקלדת נראה בדיוק כמו Hover.
-// בטלפון (בלי עכבר): נגיעה במוצר או במספר פותחת, נגיעה נוספת סוגרת,
+// בטלפון לרוחב (בלי עכבר): נגיעה במוצר או במספר פותחת, נגיעה נוספת סוגרת,
 // ונגיעה במוצר אחר מעבירה אליו.
+// במובייל (כולל טאבלט לאורך) ה-Hover נדלק לבד לפי הגלילה, כמו באינדקס:
+// המוצר (או שורת המרצ'נדייז) שהמרכז שלו הכי קרוב למרכז האזור הגלוי מתחת לשורת ההמבורגר.
+// בשורה הראשונה של המרצ'נדייז נדלקת הבנדנה, ובשנייה שקית הבד. אזור שכולו מחוץ למסך לא נדלק.
+// נגיעה בפריט מעבירה אליו את ה-Hover, עד הגלילה הבאה. לא משנים שום דבר בגלילה עצמה.
 // =========================================
 const shunraProducts = document.querySelectorAll(".shunra-product");
 
 if (shunraProducts.length) {
   const mousePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  const mobileScreen = window.matchMedia("(max-width: 1024px) and (orientation: portrait)");
   let hoveredProduct = null;  // המוצר שהעכבר עליו
   let focusedProduct = null;  // המוצר שיש עליו פוקוס מהמקלדת
   let tappedProduct = null;   // המוצר שנפתח בנגיעה (בטלפון)
+  let scrollProduct = null;   // המוצר שנדלק לפי הגלילה (במובייל)
+  let waiting = false;
 
   function updateProducts() {
     shunraProducts.forEach(function (product) {
-      const isOpen = product === hoveredProduct || product === focusedProduct || product === tappedProduct;
+      const isOpen = product === hoveredProduct || product === focusedProduct || product === tappedProduct || product === scrollProduct;
       product.classList.toggle("is-hover", isOpen);
     });
   }
+
+  // המועמדים להדלקה לפי הגלילה: כל מוצר לבד, וכל שורת מרצ'נדייז לפי שני הריבועים שלה
+  const menuArea = document.querySelector(".shunra-products:not(.shunra-merch)");
+  const merchArea = document.querySelector(".shunra-merch");
+  const scrollAreas = [];
+  if (menuArea) {
+    scrollAreas.push(Array.from(menuArea.querySelectorAll(".shunra-product")).map(function (product) {
+      return { product: product, parts: [product.querySelector(".shunra-product-image")] };
+    }));
+  }
+  if (merchArea) {
+    scrollAreas.push([
+      { product: merchArea.querySelector(".shunra-merch--bandanas-1"), parts: [".shunra-merch--bandanas-1", ".shunra-merch--net-bag-2"] },
+      { product: merchArea.querySelector(".shunra-merch--net-bag-1"), parts: [".shunra-merch--net-bag-1", ".shunra-merch--bandanas-2"] }
+    ].map(function (row) {
+      return { product: row.product, parts: row.parts.map(function (selector) { return merchArea.querySelector(selector + " .shunra-merch-square"); }) };
+    }));
+  }
+
+  function updateScrollProduct() {
+    waiting = false;
+    let closest = null;
+    if (mobileScreen.matches && !tappedProduct) {
+      // מרכז האזור הגלוי: מתחת לשורת ההמבורגר הקבועה ועד תחתית המסך
+      const topRow = document.querySelector(".full-project-top-row");
+      const top = topRow ? topRow.getBoundingClientRect().bottom : 0;
+      const center = (top + window.innerHeight) / 2;
+      let closestDistance = Infinity;
+      scrollAreas.forEach(function (area) {
+        const boxes = area.map(function (item) {
+          const rects = item.parts.map(function (part) { return part.getBoundingClientRect(); });
+          const boxTop = Math.min.apply(null, rects.map(function (rect) { return rect.top; }));
+          const boxBottom = Math.max.apply(null, rects.map(function (rect) { return rect.bottom; }));
+          return { product: item.product, top: boxTop, bottom: boxBottom };
+        });
+        // אזור שכולו מחוץ למסך (או מתחת לשורה הקבועה) לא נדלק
+        const isVisible = boxes.some(function (box) { return box.bottom > top && box.top < window.innerHeight; });
+        if (!isVisible) return;
+        boxes.forEach(function (box) {
+          const distance = Math.abs((box.top + box.bottom) / 2 - center);
+          if (distance < closestDistance) {
+            closest = box.product;
+            closestDistance = distance;
+          }
+        });
+      });
+    }
+    if (closest === scrollProduct) return;
+    scrollProduct = closest;
+    updateProducts();
+  }
+
+  // פעם אחת בכל פריים, גם כשיש הרבה אירועי גלילה
+  function requestScrollUpdate() {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(updateScrollProduct);
+  }
+
+  // גלילה במובייל מחזירה את ההדלקה לפי המרכז
+  function handleScroll() {
+    if (mobileScreen.matches && tappedProduct) {
+      tappedProduct = null;
+      updateProducts();
+    }
+    requestScrollUpdate();
+  }
+
+  document.addEventListener("scroll", handleScroll, { capture: true, passive: true });
+  window.addEventListener("resize", requestScrollUpdate);
+  updateScrollProduct();
 
   shunraProducts.forEach(function (product) {
     product.querySelectorAll("button").forEach(function (button) {
@@ -2390,10 +2468,16 @@ if (shunraProducts.length) {
         updateProducts();
       });
 
-      // נגיעה בטלפון: פותחת, סוגרת, או מעבירה למוצר אחר
+      // נגיעה בטלפון: פותחת, סוגרת, או מעבירה למוצר אחר.
+      // במובייל הנגיעה רק מעבירה אליו (ה-Hover שנדלק לפי הגלילה נסגר)
       button.addEventListener("click", function () {
         if (mousePointer.matches) return;
-        tappedProduct = tappedProduct === product ? null : product;
+        if (mobileScreen.matches) {
+          tappedProduct = product;
+          scrollProduct = null;
+        } else {
+          tappedProduct = tappedProduct === product ? null : product;
+        }
         updateProducts();
       });
     });
