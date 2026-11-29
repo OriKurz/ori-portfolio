@@ -3667,6 +3667,12 @@ body {
   margin-top: 1lh;
 }
 
+/* Touch Grass: הפסקה השנייה עטופה ב-div (שתי פסקאות בקובייה אחת במובייל), אז גם לפניה ואחריה שורה ריקה */
+.page-touch-grass .touch-grass-description-process,
+.page-touch-grass .touch-grass-description-closing {
+  margin-top: 1lh;
+}
+
 /* טקסט רץ שמופיע שורה אחרי שורה (רק במובייל, script.js): כל שורה בתוך חלון בגובה השורה,
    והיא עולה למקומה מלמטה. ההשהיה בין שורה לשורה, ומשך העלייה של כל שורה */
 :root {
