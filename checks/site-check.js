@@ -265,6 +265,28 @@ function pageChecks() {
     if (!document.fonts.check(`${fontStyle} ${weight} 16px "${family}"`)) fail("ה. פונט לא נטען", `${family} ${weight}${fontStyle !== "normal" ? " " + fontStyle : ""}`);
   });
 
+  // י. ההמבורגר נראה: הקווים בגודל גדול מ-0 ובצבע נראה, בתוך המסך, ולא מכוסה (elementFromPoint במרכז שלו)
+  const menu = Array.from(document.querySelectorAll(".menu-button")).find((element) => !element.closest(".nav-bar"));
+  if (menu) {
+    const box = menu.getBoundingClientRect();
+    const lines = Array.from(menu.querySelectorAll(".menu-button-line"));
+    if (!isShown(menu)) fail("י. ההמבורגר לא נראה", "מוסתר");
+    if (!lines.length) fail("י. ההמבורגר לא נראה", "אין קווים");
+    lines.forEach((line, index) => {
+      const lineBox = line.getBoundingClientRect();
+      const color = getComputedStyle(line).backgroundColor;
+      const alpha = /rgba\(/.test(color) ? Number(color.split(",")[3].replace(")", "")) : color === "transparent" ? 0 : 1;
+      if (lineBox.width < 1 || lineBox.height < 1) fail("י. ההמבורגר לא נראה", `קו ${index + 1} בגודל ${Math.round(lineBox.width * 10) / 10}×${Math.round(lineBox.height * 10) / 10}`);
+      if (!(alpha > 0)) fail("י. ההמבורגר לא נראה", `קו ${index + 1} שקוף (${color})`);
+    });
+    if (box.left < 0 || box.top < 0 || box.right > window.innerWidth || box.bottom > window.innerHeight) {
+      fail("י. ההמבורגר לא נראה", `מחוץ למסך (${Math.round(box.left)}, ${Math.round(box.top)})`);
+    } else {
+      const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      if (!hit || (hit !== menu && !menu.contains(hit))) fail("י. ההמבורגר מכוסה", hit ? describe(hit) : "אין אלמנט במרכז");
+    }
+  }
+
   // ח. What's Next: הרצועה צמודה מיד מתחת לשורה (בלי שורת רווח)
   const strip = document.querySelector(".next-projects");
   if (strip && isShown(strip)) {

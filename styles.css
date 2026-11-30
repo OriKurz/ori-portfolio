@@ -3223,6 +3223,9 @@ body {
 
 .menu-button-line {
   display: block;
+  /* רוחב מפורש: בספארי (ובכרום ישן) לכפתור יש align-items: flex-start מהדפדפן,
+     ובלי זה הקווים ברוחב 0 וההמבורגר לא נראה */
+  width: 100%;
   height: var(--menu-line-height);
   border-radius: var(--pill-radius);
   /* ורוד, אלא אם העמוד קובע צבע אחר (--menu-line-color) */
